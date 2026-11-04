@@ -104,7 +104,7 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
                                   (p) => p.resi == item.resi,
                                 ),
                               );
-                              if (!mounted) return;
+                              if (!context.mounted) return;
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(

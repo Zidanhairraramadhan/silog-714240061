@@ -186,7 +186,7 @@ class _FormPengirimanPageState extends State<FormPengirimanPage> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              value: _kotaTujuan,
+              initialValue: _kotaTujuan,
               decoration: const InputDecoration(
                 labelText: 'Kota Tujuan',
                 border: OutlineInputBorder(),
