@@ -1,146 +1,129 @@
 import 'package:flutter/material.dart';
-
 import '../data/data_contoh.dart';
 import '../model/pengiriman.dart';
 import '../widget/kartu_pengiriman.dart';
 import 'detail_pengiriman_page.dart';
+import 'form_pengiriman_page.dart';
 
-class DaftarPengirimanPage extends StatelessWidget {
+class DaftarPengirimanPage extends StatefulWidget {
   const DaftarPengirimanPage({super.key});
 
-  Widget _widgetRingkasan(BuildContext context) {
-    final totalPengiriman = dataPengiriman.length;
-    final totalNilai = dataPengiriman.fold<double>(
-      0,
-      (sum, item) => sum + item.nilaiBarang,
-    );
+  @override
+  State<DaftarPengirimanPage> createState() => _DaftarPengirimanPageState();
+}
 
-    return Card(
-      margin: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            Column(
-              children: [
-                const Text(
-                  'Jumlah Pengiriman',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  '$totalPengiriman Paket',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                  ),
-                ),
-              ],
-            ),
-            Container(height: 30, width: 1, color: Colors.grey.shade300),
-            Column(
-              children: [
-                const Text(
-                  'Total Nilai Barang',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Rp${totalNilai.toStringAsFixed(0)}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 16,
-                    color: Color(0xFF1B5E20),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
+class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
+  late List<Pengiriman> _daftar;
+  String _filterStatus = 'Semua';
+
+  @override
+  void initState() {
+    super.initState();
+    _daftar = List<Pengiriman>.from(dataPengiriman);
   }
 
-  Widget _daftarList(BuildContext context, List<Pengiriman> daftar) {
-    if (daftar.isEmpty) {
-      return const Center(
-        child: Text(
-          'Tidak ada data pengiriman',
-          style: TextStyle(color: Colors.grey),
-        ),
+  List<Pengiriman> get _hasilSaring =>
+      _filterStatus == 'Semua'
+          ? _daftar
+          : _daftar.where((p) => p.status == _filterStatus).toList();
+
+  Future<void> _bukaFormulir() async {
+    final hasil = await Navigator.push<Pengiriman>(
+      context,
+      MaterialPageRoute(
+        builder:
+            (_) => FormPengirimanPage(
+              resiTerdaftar: _daftar.map((p) => p.resi).toList(),
+            ),
+      ),
+    );
+
+    if (hasil != null) {
+      setState(() => _daftar.insert(0, hasil));
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Pengiriman ${hasil.resi} berhasil ditambahkan')),
       );
     }
-    return ListView.builder(
-      itemCount: daftar.length,
-      itemBuilder: (context, index) {
-        final item = daftar[index];
-        return KartuPengiriman(
-          pengiriman: item,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => DetailPengirimanPage(pengiriman: item),
-              ),
-            );
-          },
-        );
-      },
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 3,
-      child: Scaffold(
-        appBar: AppBar(
-          title: const Text('Daftar Pengiriman'),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.search),
-              onPressed: () {},
-              tooltip: 'Cari resi',
+    const opsi = ['Semua', 'Menunggu Pickup', 'Dalam Perjalanan', 'Diterima'];
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Daftar Pengiriman')),
+      body: Column(
+        children: [
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children:
+                  opsi.map((o) {
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(o),
+                        selected: _filterStatus == o,
+                        onSelected: (_) => setState(() => _filterStatus = o),
+                      ),
+                    );
+                  }).toList(),
             ),
-          ],
-          bottom: const TabBar(
-            tabs: [
-              Tab(text: 'Semua'),
-              Tab(text: 'Dalam Perjalanan'),
-              Tab(text: 'Diterima'),
-            ],
           ),
-        ),
-        body: Column(
-          children: [
-            _widgetRingkasan(context),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  _daftarList(context, dataPengiriman),
-                  _daftarList(
-                    context,
-                    dataPengiriman
-                        .where((p) => p.status == 'Dalam Perjalanan')
-                        .toList(),
-                  ),
-                  _daftarList(
-                    context,
-                    dataPengiriman
-                        .where((p) => p.status == 'Diterima')
-                        .toList(),
-                  ),
-                ],
-              ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Text(
+              'Menampilkan ${_hasilSaring.length} dari ${_daftar.length} data',
+              style: const TextStyle(color: Colors.grey),
             ),
-          ],
-        ),
-        floatingActionButton: FloatingActionButton.extended(
-          onPressed: () {},
-          icon: const Icon(Icons.add),
-          label: const Text('Pengiriman Baru'),
-        ),
+          ),
+          Expanded(
+            child:
+                _hasilSaring.isEmpty
+                    ? const Center(child: Text('Tidak ada data pengiriman'))
+                    : ListView.builder(
+                      itemCount: _hasilSaring.length,
+                      itemBuilder: (context, i) {
+                        final item = _hasilSaring[i];
+                        return KartuPengiriman(
+                          pengiriman: item,
+                          onTap: () async {
+                            final hapus = await Navigator.push<bool>(
+                              context,
+                              MaterialPageRoute(
+                                builder:
+                                    (_) =>
+                                        DetailPengirimanPage(pengiriman: item),
+                              ),
+                            );
+                            if (hapus == true) {
+                              setState(
+                                () => _daftar.removeWhere(
+                                  (p) => p.resi == item.resi,
+                                ),
+                              );
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Pengiriman ${item.resi} berhasil dihapus',
+                                  ),
+                                ),
+                              );
+                            }
+                          },
+                        );
+                      },
+                    ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _bukaFormulir,
+        icon: const Icon(Icons.add),
+        label: const Text('Pengiriman Baru'),
       ),
     );
   }

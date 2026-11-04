@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../model/pengiriman.dart';
 
 class DetailPengirimanPage extends StatelessWidget {
@@ -24,11 +23,48 @@ class DetailPengirimanPage extends StatelessWidget {
     );
   }
 
+  Future<void> _konfirmasiHapus(BuildContext context) async {
+    final yakin = await showDialog<bool>(
+      context: context,
+      builder:
+          (ctx) => AlertDialog(
+            title: const Text('Konfirmasi Hapus'),
+            content: Text(
+              'Apakah Anda yakin ingin menghapus pengiriman ${pengiriman.resi}?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Batal'),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Hapus'),
+              ),
+            ],
+          ),
+    );
+
+    if (yakin == true && context.mounted) {
+      Navigator.pop(context, true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final tgl = pengiriman.tanggalKirim;
     return Scaffold(
-      appBar: AppBar(title: Text(pengiriman.resi)),
+      appBar: AppBar(
+        title: Text(pengiriman.resi),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.delete, color: Colors.red),
+            tooltip: 'Hapus Pengiriman',
+            onPressed: () => _konfirmasiHapus(context),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -45,17 +81,13 @@ class DetailPengirimanPage extends StatelessWidget {
             _baris('Kota Tujuan', pengiriman.kotaTujuan),
             _baris('Tanggal Kirim', '${tgl.day}/${tgl.month}/${tgl.year}'),
             const SizedBox(height: 16),
-            Text(
-              'Rincian Barang',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
+            Text('Rincian Barang', style: Theme.of(context).textTheme.titleLarge),
             const Divider(height: 24),
             _baris('Kode Barang', pengiriman.barang.kode),
             _baris('Nama Barang', pengiriman.barang.nama),
-            _baris(
-              'Jumlah',
-              '${pengiriman.jumlah} ${pengiriman.barang.satuan}',
-            ),
+            _baris('Jumlah', '${pengiriman.jumlah} ${pengiriman.barang.satuan}'),
+            if (pengiriman.barang.beratKg > 0)
+              _baris('Berat Barang', '${pengiriman.barang.beratKg} kg'),
             _baris(
               'Nilai Barang',
               'Rp${pengiriman.nilaiBarang.toStringAsFixed(0)}',
@@ -67,6 +99,19 @@ class DetailPengirimanPage extends StatelessWidget {
                 onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.arrow_back),
                 label: const Text('Kembali ke Daftar'),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.red,
+                  side: const BorderSide(color: Colors.red),
+                ),
+                onPressed: () => _konfirmasiHapus(context),
+                icon: const Icon(Icons.delete),
+                label: const Text('Hapus Pengiriman'),
               ),
             ),
           ],
