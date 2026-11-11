@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import '../data/data_contoh.dart';
+import '../data/preferensi.dart';
+import '../main.dart';
 import '../model/pengiriman.dart';
 import '../widget/kartu_pengiriman.dart';
 import 'detail_pengiriman_page.dart';
 import 'form_pengiriman_page.dart';
+import 'stok_page.dart';
 
 class DaftarPengirimanPage extends StatefulWidget {
   const DaftarPengirimanPage({super.key});
@@ -52,7 +55,38 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
     const opsi = ['Semua', 'Menunggu Pickup', 'Dalam Perjalanan', 'Diterima'];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Daftar Pengiriman')),
+      appBar: AppBar(
+        title: const Text('Daftar Pengiriman'),
+        actions: [
+          // Pengujian F.1: Tombol menuju StokPage
+          IconButton(
+            icon: const Icon(Icons.inventory_2),
+            tooltip: 'Kelola Stok Gudang',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const StokPage()),
+              );
+            },
+          ),
+          // Tugas Praktikum G.3: Tombol preferensi mode gelap
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: themeNotifier,
+            builder: (context, currentMode, _) {
+              final isDark = currentMode == ThemeMode.dark;
+              return IconButton(
+                icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
+                tooltip: isDark ? 'Mode Terang' : 'Mode Gelap',
+                onPressed: () async {
+                  final nextMode = isDark ? ThemeMode.light : ThemeMode.dark;
+                  await Preferensi().setModeGelap(nextMode == ThemeMode.dark);
+                  themeNotifier.value = nextMode;
+                },
+              );
+            },
+          ),
+        ],
+      ),
       body: Column(
         children: [
           SingleChildScrollView(
