@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 import 'package:sembast/sembast_io.dart';
 import 'package:sembast_web/sembast_web.dart';
+
 import '../model/stok.dart';
 
 class StokRepository {
@@ -32,8 +33,9 @@ class StokRepository {
   Future<List<Stok>> ambilSemua({String? kodeGudang}) async {
     final db = await _database;
     final finder = Finder(
-      filter:
-          kodeGudang == null ? null : Filter.equals('kodeGudang', kodeGudang),
+      filter: kodeGudang == null
+          ? null
+          : Filter.equals('kodeGudang', kodeGudang),
       sortOrders: [SortOrder('namaBarang')],
     );
     final rekaman = await _store.find(db, finder: finder);
@@ -73,19 +75,15 @@ class StokRepository {
   }
 
   /// Tugas Praktikum G.2: Pencarian menggunakan Filter.matchesRegExp
-  Future<List<Stok>> cari({
-    required String kueri,
-    String? kodeGudang,
-  }) async {
+  Future<List<Stok>> cari({required String kueri, String? kodeGudang}) async {
     final db = await _database;
     final filterNama = Filter.matchesRegExp(
       'namaBarang',
       RegExp(kueri, caseSensitive: false),
     );
-    final filter =
-        kodeGudang == null
-            ? filterNama
-            : Filter.and([Filter.equals('kodeGudang', kodeGudang), filterNama]);
+    final filter = kodeGudang == null
+        ? filterNama
+        : Filter.and([Filter.equals('kodeGudang', kodeGudang), filterNama]);
     final finder = Finder(
       filter: filter,
       sortOrders: [SortOrder('namaBarang')],

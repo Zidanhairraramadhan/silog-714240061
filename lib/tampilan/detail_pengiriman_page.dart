@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../model/pengiriman.dart';
 
 class DetailPengirimanPage extends StatelessWidget {
@@ -26,24 +27,23 @@ class DetailPengirimanPage extends StatelessWidget {
   Future<void> _konfirmasiHapus(BuildContext context) async {
     final yakin = await showDialog<bool>(
       context: context,
-      builder:
-          (ctx) => AlertDialog(
-            title: const Text('Konfirmasi Hapus'),
-            content: Text(
-              'Apakah Anda yakin ingin menghapus pengiriman ${pengiriman.resi}?',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Batal'),
-              ),
-              FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Hapus'),
-              ),
-            ],
+      builder: (ctx) => AlertDialog(
+        title: const Text('Konfirmasi Hapus'),
+        content: Text(
+          'Apakah Anda yakin ingin menghapus pengiriman ${pengiriman.resi}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Batal'),
           ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
     );
 
     if (yakin == true && context.mounted) {
@@ -81,11 +81,17 @@ class DetailPengirimanPage extends StatelessWidget {
             _baris('Kota Tujuan', pengiriman.kotaTujuan),
             _baris('Tanggal Kirim', '${tgl.day}/${tgl.month}/${tgl.year}'),
             const SizedBox(height: 16),
-            Text('Rincian Barang', style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              'Rincian Barang',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const Divider(height: 24),
             _baris('Kode Barang', pengiriman.barang.kode),
             _baris('Nama Barang', pengiriman.barang.nama),
-            _baris('Jumlah', '${pengiriman.jumlah} ${pengiriman.barang.satuan}'),
+            _baris(
+              'Jumlah',
+              '${pengiriman.jumlah} ${pengiriman.barang.satuan}',
+            ),
             if (pengiriman.barang.beratKg > 0)
               _baris('Berat Barang', '${pengiriman.barang.beratKg} kg'),
             _baris(

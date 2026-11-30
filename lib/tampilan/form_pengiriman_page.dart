@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../data/data_contoh.dart';
 import '../model/barang.dart';
 import '../model/pengiriman.dart';
@@ -95,9 +96,8 @@ class _FormPengirimanPageState extends State<FormPengirimanPage> {
     final pesanTanggal = _validasiTanggal();
     if (!_formKey.currentState!.validate() || pesanTanggal != null) {
       if (pesanTanggal != null) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(pesanTanggal)));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(pesanTanggal)));
       }
       return;
     }
@@ -181,7 +181,9 @@ class _FormPengirimanPageState extends State<FormPengirimanPage> {
                 hintText: 'Contoh: 1.5 atau 10',
                 border: OutlineInputBorder(),
               ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               validator: _validasiBerat,
             ),
             const SizedBox(height: 12),
@@ -191,10 +193,9 @@ class _FormPengirimanPageState extends State<FormPengirimanPage> {
                 labelText: 'Kota Tujuan',
                 border: OutlineInputBorder(),
               ),
-              items:
-                  kota
-                      .map((k) => DropdownMenuItem(value: k, child: Text(k)))
-                      .toList(),
+              items: kota
+                  .map((k) => DropdownMenuItem(value: k, child: Text(k)))
+                  .toList(),
               onChanged: (v) => setState(() => _kotaTujuan = v!),
             ),
             const SizedBox(height: 12),
