@@ -8,6 +8,8 @@ import '../widget/kartu_pengiriman.dart';
 import 'detail_pengiriman_page.dart';
 import 'form_pengiriman_page.dart';
 import 'order_page.dart';
+import 'peta_armada_page.dart';
+import 'pindai_page.dart';
 import 'stok_page.dart';
 
 class DaftarPengirimanPage extends StatefulWidget {
@@ -60,6 +62,30 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
       appBar: AppBar(
         title: const Text('Daftar Pengiriman'),
         actions: [
+          // Modul 10 (B): Tombol menuju PindaiPage
+          IconButton(
+            icon: const Icon(Icons.qr_code_scanner),
+            tooltip: 'Pindai Kode Barang',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const PindaiPage()),
+              );
+            },
+          ),
+          // Modul 10 (D): Tombol menuju PetaArmadaPage
+          IconButton(
+            icon: const Icon(Icons.map_outlined),
+            tooltip: 'Peta Armada',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PetaArmadaPage(daftarPengiriman: _daftar),
+                ),
+              );
+            },
+          ),
           // Modul 9 (E.1): Tombol menuju OrderPage
           IconButton(
             icon: const Icon(Icons.cloud_outlined),
@@ -156,6 +182,8 @@ class _DaftarPengirimanPageState extends State<DaftarPengirimanPage> {
                                 ),
                               ),
                             );
+                          } else {
+                            setState(() {});
                           }
                         },
                       );
